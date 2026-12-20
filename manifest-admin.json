@@ -1,7 +1,9 @@
 {
+  "id": "/Seafood--Lintang-9-/admin.html",
   "name": "Admin — Seafood Lintang 9",
   "short_name": "Admin L9",
   "start_url": "./admin.html",
+  "scope": "./admin.html",
   "display": "standalone",
   "background_color": "#0369A1",
   "theme_color": "#0369A1",
