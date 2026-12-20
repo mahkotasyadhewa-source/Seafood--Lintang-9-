@@ -2,18 +2,21 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Admin — Seafood Lintang 9</title>
+  <meta name="theme-color" content="#0369A1" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { background: #F2FAF9; font-family: system-ui, -apple-system, sans-serif; }
-    .grad-admin { background: linear-gradient(135deg, #0C4A6E 0%, #0369A1 100%); }
+    :root { --ocean: #0369A1; --ocean-dark: #0C4A6E; --bg-soft: #F2FAF9; }
+    body { background: var(--bg-soft); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .grad-header { background: linear-gradient(135deg, #0C4A6E 0%, #0369A1 55%, #0284C7 100%); }
+    .grad-banner { background: linear-gradient(135deg, #0C4A6E 0%, #0369A1 60%, #22C55E 100%); }
   </style>
 </head>
-<body class="text-slate-800 min-h-screen">
+<body class="pb-24 text-slate-800 min-h-screen">
 
   <!-- LOGIN SCREEN -->
-  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 grad-admin">
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 grad-header">
     <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-xl space-y-4">
       <div class="text-center">
         <div class="w-12 h-12 rounded-2xl bg-sky-700 text-white font-black text-lg flex items-center justify-center mx-auto mb-2">L9</div>
@@ -25,59 +28,63 @@
         <input id="adminPass" type="password" placeholder="Password" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs" />
       </div>
       <div id="loginError" class="hidden text-xs text-red-600 font-semibold"></div>
-      <button onclick="loginAdmin()" class="w-full bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm py-2.5 rounded-xl">
-        Masuk Panel Admin
-      </button>
-      <button onclick="enterDemoMode()" class="w-full bg-green-100 hover:bg-green-200 text-green-900 font-bold text-xs py-2.5 rounded-xl">
-        Buka Tanpa Firebase (Uji Coba Lokal)
-      </button>
+      <button onclick="loginAdmin()" class="w-full bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm py-2.5 rounded-xl">Masuk Panel Admin</button>
+      <button onclick="enterDemoMode()" class="w-full bg-green-100 hover:bg-green-200 text-green-900 font-bold text-xs py-2.5 rounded-xl">Buka Tanpa Firebase (Uji Coba Lokal)</button>
     </div>
   </div>
 
-  <!-- DASHBOARD -->
-  <div id="adminApp" class="hidden pb-20 md:pb-6">
-    <header class="grad-admin text-white sticky top-0 z-30 shadow">
-      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-        <div>
-          <h1 class="font-extrabold text-base">Admin Seafood Lintang 9</h1>
-          <p id="modeLabel" class="text-[11px] text-green-200 font-semibold">Siap digunakan</p>
+  <!-- DASHBOARD ADMIN -->
+  <div id="adminApp" class="hidden">
+    <header class="grad-header text-white sticky top-0 z-30 shadow-md">
+      <div class="max-w-lg mx-auto px-4 pt-3 pb-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-white/15 border border-green-300/60 flex items-center justify-center font-black text-base">L9</div>
+          <div>
+            <h1 class="font-extrabold text-base leading-tight">Admin Lintang 9</h1>
+            <p id="modeLabel" class="text-[10px] text-green-200 font-semibold">Real-time Cloud</p>
+          </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="toggleShopBtn" onclick="toggleShopOpen()" class="px-3 py-1.5 rounded-full text-xs font-bold bg-green-400 text-slate-900">
-            BUKA
-          </button>
-          <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25">
-            Keluar
-          </button>
+        <div class="flex items-center gap-1.5">
+          <button id="toggleShopBtn" onclick="toggleShopOpen()" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-green-400 text-slate-900">BUKA</button>
+          <button id="toggleCourierBtn" onclick="toggleCourier()" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/20 text-white">Kurir Siap</button>
+          <button onclick="logoutAdmin()" class="px-2 py-1 rounded-full text-[10px] font-bold bg-red-500/80 text-white">Keluar</button>
         </div>
-      </div>
-      <div class="max-w-5xl mx-auto px-4 flex gap-2 overflow-x-auto pb-2 text-xs font-bold">
-        <button onclick="switchAdminTab('orders')" data-at="orders" class="at-btn px-3 py-1.5 rounded-xl bg-white text-sky-900 shrink-0">Pesanan</button>
-        <button onclick="switchAdminTab('menus')" data-at="menus" class="at-btn px-3 py-1.5 rounded-xl bg-white/15 text-white shrink-0">Menu</button>
-        <button onclick="switchAdminTab('customers')" data-at="customers" class="at-btn px-3 py-1.5 rounded-xl bg-white/15 text-white shrink-0">Pelanggan</button>
-        <button onclick="switchAdminTab('settings')" data-at="settings" class="at-btn px-3 py-1.5 rounded-xl bg-white/15 text-white shrink-0">Pengaturan</button>
       </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-4 pt-4 space-y-4">
-      <!-- TAB: PESANAN -->
-      <section id="at-orders" class="space-y-3">
+    <main class="max-w-lg mx-auto px-4 pt-3 space-y-4">
+      <!-- Banner Info Alarm -->
+      <div class="grad-banner rounded-2xl p-3.5 text-white shadow-sm flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-extrabold bg-green-300 text-slate-900 px-2 py-0.5 rounded-full uppercase">Mode Kontrol</span>
+          <p class="text-xs mt-1 text-sky-50">Alarm suara aktif otomatis saat ada pesanan baru masuk.</p>
+        </div>
+        <button onclick="testAlarm()" class="bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shrink-0">🔔 Tes Alarm</button>
+      </div>
+
+      <!-- TAB: BERANDA / KELOLA MENU (IDENTIK PEMBELI + BISA EDIT) -->
+      <section id="at-menus" class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-900 text-sm">Kelola Menu & Foto Asli</h3>
+          <button onclick="openEditMenuModal(null)" class="bg-green-500 hover:bg-green-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">+ Tambah Menu</button>
+        </div>
+        <div id="adminMenusList" class="grid grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- TAB: PESANAN MASUK -->
+      <section id="at-orders" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-sky-100">
+          <h3 class="font-bold text-slate-900 text-sm">Pesanan Masuk</h3>
+          <p class="text-[11px] text-slate-500">Klik tahapan untuk mengubah status di layar pembeli secara otomatis.</p>
+        </div>
         <div id="adminOrdersList" class="space-y-3"></div>
       </section>
 
-      <!-- TAB: MENU -->
-      <section id="at-menus" class="hidden space-y-3">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 grid grid-cols-2 md:grid-cols-4 gap-2">
-          <input id="newMenuName" type="text" placeholder="Nama menu" class="border rounded-xl px-3 py-2 text-xs" />
-          <input id="newMenuPrice" type="number" placeholder="Harga (Rp)" class="border rounded-xl px-3 py-2 text-xs" />
-          <input id="newMenuCat" type="text" placeholder="Kategori (Seafood)" class="border rounded-xl px-3 py-2 text-xs" />
-          <button onclick="addMenu()" class="bg-green-500 hover:bg-green-600 text-white font-bold text-xs rounded-xl py-2">+ Tambah Menu</button>
-        </div>
-        <div id="adminMenusList" class="grid md:grid-cols-2 gap-3"></div>
-      </section>
-
-      <!-- TAB: PELANGGAN -->
+      <!-- TAB: PELANGGAN & KOIN -->
       <section id="at-customers" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-sky-100">
+          <h3 class="font-bold text-slate-900 text-sm">Data Pelanggan & Saldo Koin</h3>
+        </div>
         <div id="adminCustomersList" class="space-y-2.5"></div>
       </section>
 
@@ -85,22 +92,71 @@
       <section id="at-settings" class="hidden space-y-3">
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 space-y-3">
           <h3 class="font-bold text-sm text-slate-900">Pengaturan Warung</h3>
-          <div class="grid md:grid-cols-2 gap-3">
-            <div>
-              <label class="text-xs font-bold text-slate-600">Nama Warung</label>
-              <input id="setShopName" type="text" class="w-full border rounded-xl px-3 py-2 text-xs mt-1" />
-            </div>
-            <div>
-              <label class="text-xs font-bold text-slate-600">No. WhatsApp Warung (628...)</label>
-              <input id="setShopWa" type="text" class="w-full border rounded-xl px-3 py-2 text-xs mt-1" />
-            </div>
+          <div>
+            <label class="text-xs font-bold text-slate-600">Nama Warung</label>
+            <input id="setShopName" type="text" class="w-full border rounded-xl px-3 py-2 text-xs mt-1" />
           </div>
-          <button onclick="saveSettings()" class="bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-xl">Simpan Pengaturan</button>
+          <div>
+            <label class="text-xs font-bold text-slate-600">No. WhatsApp Warung (628...)</label>
+            <input id="setShopWa" type="text" class="w-full border rounded-xl px-3 py-2 text-xs mt-1" />
+          </div>
+          <button onclick="saveSettings()" class="w-full bg-sky-700 text-white text-xs font-bold py-2.5 rounded-xl">Simpan Pengaturan</button>
           <hr />
-          <button onclick="seedToFirestore()" class="bg-green-600 text-white text-xs font-bold px-4 py-2 rounded-xl">Isi Data Awal ke Firestore (Seed)</button>
+          <button onclick="seedToFirestore()" class="w-full bg-green-600 text-white text-xs font-bold py-2.5 rounded-xl">Isi Data Awal ke Firestore (Seed)</button>
         </div>
       </section>
     </main>
+
+    <!-- BOTTOM NAV (IDENTIK PEMBELI) -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-40">
+      <div class="max-w-lg mx-auto grid grid-cols-4 text-[11px] font-semibold">
+        <button onclick="switchAdminTab('menus')" data-at="menus" class="at-btn py-2.5 flex flex-col items-center gap-0.5 text-sky-700">
+          <span class="text-base">🍽️</span><span>Menu</span>
+        </button>
+        <button onclick="switchAdminTab('orders')" data-at="orders" class="at-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-500">
+          <span class="text-base">🧾</span><span>Pesanan</span>
+        </button>
+        <button onclick="switchAdminTab('customers')" data-at="customers" class="at-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-500">
+          <span class="text-base">👥</span><span>Pelanggan</span>
+        </button>
+        <button onclick="switchAdminTab('settings')" data-at="settings" class="at-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-500">
+          <span class="text-base">⚙️</span><span>Warung</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL: TAMBAH / EDIT MENU & UPLOAD FOTO -->
+  <div id="editMenuModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl p-5 max-h-[90vh] overflow-y-auto space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="emTitle" class="font-extrabold text-base text-slate-900">Edit Menu</h3>
+        <button onclick="closeEditMenu()" class="text-slate-400 text-xl font-bold">✕</button>
+      </div>
+      <input type="hidden" id="emId" />
+      <div class="flex items-center gap-3">
+        <div id="emPreview" class="w-20 h-20 rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-center text-3xl overflow-hidden shrink-0">🍽️</div>
+        <div class="space-y-1.5 flex-1">
+          <label class="text-xs font-bold text-slate-700 block">Upload Foto Makanan Asli (HP/PC)</label>
+          <input id="emPhotoInput" type="file" accept="image/*" onchange="handlePhotoPick(event)" class="text-[11px] w-full" />
+          <p class="text-[10px] text-slate-400">Otomatis dikompres agar ringan di Firestore.</p>
+        </div>
+      </div>
+      <input id="emName" type="text" placeholder="Nama menu" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="emPrice" type="number" placeholder="Harga (Rp)" class="border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+        <input id="emCat" type="text" placeholder="Kategori (Seafood)" class="border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+      </div>
+      <textarea id="emDesc" rows="2" placeholder="Deskripsi menu" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></textarea>
+      <label class="flex items-center gap-2 text-xs font-bold text-slate-700">
+        <input id="emAvailable" type="checkbox" checked class="accent-green-600 w-4 h-4" />
+        Stok Tersedia (centang = ada, hilangkan = Habis)
+      </label>
+      <div class="flex gap-2 pt-1">
+        <button onclick="saveMenu()" class="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold text-sm py-2.5 rounded-xl">Simpan Menu</button>
+        <button id="emDeleteBtn" onclick="deleteCurrentMenu()" class="bg-red-100 text-red-700 font-bold text-xs px-4 rounded-xl">Hapus</button>
+      </div>
+    </div>
   </div>
 
   <script type="module">
@@ -109,14 +165,14 @@
     import { getFirestore, doc, setDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const MY_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAGd0hcUfslKQX8D1Ypyb4Ae2liGoiDPXE",
-  authDomain: "seafood-lintang-9.firebaseapp.com",
-  projectId: "seafood-lintang-9",
-  storageBucket: "seafood-lintang-9.firebasestorage.app",
-  messagingSenderId: "627793519460",
-  appId: "1:627793519460:web:3304bb43f9ab94b4f99071",
-  measurementId: "G-J22D5RV0XT"
-};
+      apiKey: "AIzaSyAGd0hcUfslKQX8D1Ypyb4Ae2liGoiDPXE",
+      authDomain: "seafood-lintang-9.firebaseapp.com",
+      projectId: "seafood-lintang-9",
+      storageBucket: "seafood-lintang-9.firebasestorage.app",
+      messagingSenderId: "627793519460",
+      appId: "1:627793519460:web:3304bb43f9ab94b4f99071",
+      measurementId: "G-J22D5RV0XT"
+    };
 
     const isCloudReady = MY_FIREBASE_CONFIG.apiKey && !MY_FIREBASE_CONFIG.apiKey.startsWith("GANTI_");
     let db = null, auth = null;
@@ -128,12 +184,32 @@
 
     const state = {
       isCloud: false,
-      settings: { shopName: 'Seafood Lintang 9', isOpen: true, whatsapp: '6281234567890', openHours: '10:00 – 22:00 WITA' },
+      settings: { shopName: 'Seafood Lintang 9', isOpen: true, courierAvailable: true, whatsapp: '6281234567890', openHours: '10:00 – 22:00 WITA' },
       orders: JSON.parse(localStorage.getItem('sl9_v3_orders')) || [],
       menus: JSON.parse(localStorage.getItem('sl9_v3_menus')) || [],
-      users: []
+      users: [],
+      knownOrderIds: new Set(),
+      firstLoadOrders: true,
+      tempPhoto: ''
     };
     const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+
+    function playAlarmBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [880, 1100, 880].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.value = 0.25;
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.22);
+          osc.stop(ctx.currentTime + i * 0.22 + 0.18);
+        });
+      } catch {}
+    }
+    window.testAlarm = () => playAlarmBeep();
 
     window.loginAdmin = async () => {
       const email = document.getElementById('adminEmail').value.trim();
@@ -141,54 +217,72 @@
       if (!isCloudReady) { enterDemoMode(); return; }
       try {
         await signInWithEmailAndPassword(auth, email, pass);
-        state.isCloud = true;
-        showApp();
-        subscribeCloud();
+        state.isCloud = true; showApp(); subscribeCloud();
       } catch (e) {
         const err = document.getElementById('loginError');
-        err.textContent = 'Login gagal: ' + e.message;
-        err.classList.remove('hidden');
+        err.textContent = 'Login gagal: ' + e.message; err.classList.remove('hidden');
       }
     };
-
-    window.enterDemoMode = () => {
-      state.isCloud = false;
-      showApp();
-      renderAll();
-    };
-
+    window.enterDemoMode = () => { state.isCloud = false; showApp(); renderAll(); };
     function showApp() {
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('adminApp').classList.remove('hidden');
-      document.getElementById('modeLabel').textContent = state.isCloud ? 'Terhubung Cloud Firestore (Real-time)' : 'Mode Uji Coba Lokal (localStorage)';
+      document.getElementById('modeLabel').textContent = state.isCloud ? 'Real-time Cloud Firestore' : 'Mode Uji Coba Lokal';
     }
-
-    window.logoutAdmin = async () => {
-      if (state.isCloud) { try { await signOut(auth); } catch {} }
-      location.reload();
-    };
+    window.logoutAdmin = async () => { if (state.isCloud) { try { await signOut(auth); } catch {} } location.reload(); };
 
     function subscribeCloud() {
       onSnapshot(doc(db, 'settings', 'shop'), (snap) => { if (snap.exists()) { state.settings = { ...state.settings, ...snap.data() }; renderAll(); } });
-      onSnapshot(collection(db, 'orders'), (snap) => { state.orders = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||'').localeCompare(a.createdAt||'')); renderAll(); });
+      onSnapshot(collection(db, 'orders'), (snap) => {
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        if (!state.firstLoadOrders) {
+          const hasNew = list.some(o => !state.knownOrderIds.has(o.id));
+          if (hasNew) { playAlarmBeep(); switchAdminTab('orders'); }
+        }
+        state.knownOrderIds = new Set(list.map(o => o.id));
+        state.firstLoadOrders = false;
+        state.orders = list; renderAll();
+      });
       onSnapshot(collection(db, 'menus'), (snap) => { state.menus = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderAll(); });
       onSnapshot(collection(db, 'users'), (snap) => { state.users = snap.docs.map(d => ({ uid: d.id, ...d.data() })); renderAll(); });
     }
 
     window.switchAdminTab = (tab) => {
-      ['orders', 'menus', 'customers', 'settings'].forEach(t => document.getElementById('at-' + t).classList.toggle('hidden', t !== tab));
+      ['menus', 'orders', 'customers', 'settings'].forEach(t => document.getElementById('at-' + t).classList.toggle('hidden', t !== tab));
       document.querySelectorAll('.at-btn').forEach(b => {
         const act = b.dataset.at === tab;
-        b.className = 'at-btn px-3 py-1.5 rounded-xl shrink-0 ' + (act ? 'bg-white text-sky-900' : 'bg-white/15 text-white');
+        b.classList.toggle('text-sky-700', act); b.classList.toggle('text-slate-500', !act);
       });
     };
 
     function renderAll() {
       const tBtn = document.getElementById('toggleShopBtn');
       tBtn.textContent = state.settings.isOpen ? 'BUKA' : 'TUTUP';
-      tBtn.className = 'px-3 py-1.5 rounded-full text-xs font-bold ' + (state.settings.isOpen ? 'bg-green-400 text-slate-900' : 'bg-red-500 text-white');
+      tBtn.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold ' + (state.settings.isOpen ? 'bg-green-400 text-slate-900' : 'bg-red-500 text-white');
+      const cBtn = document.getElementById('toggleCourierBtn');
+      cBtn.textContent = state.settings.courierAvailable !== false ? 'Kurir Siap' : 'Kurir Penuh';
+      cBtn.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold ' + (state.settings.courierAvailable !== false ? 'bg-white/20 text-white' : 'bg-amber-400 text-slate-900');
+
       document.getElementById('setShopName').value = state.settings.shopName || '';
       document.getElementById('setShopWa').value = state.settings.whatsapp || '';
+
+      // Menus (Identik Pembeli + Edit)
+      document.getElementById('adminMenusList').innerHTML = state.menus.map(m => `
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-sky-100 flex flex-col justify-between ${m.available === false ? 'opacity-60' : ''}">
+          <div>
+            <div class="relative w-full h-24 rounded-xl bg-gradient-to-br from-sky-50 to-green-50 flex items-center justify-center text-4xl mb-2 overflow-hidden border border-sky-100/60">
+              ${m.image ? `<img src="${m.image}" class="w-full h-full object-cover" />` : (m.icon || '🍽️')}
+              ${m.available === false ? `<span class="absolute inset-0 bg-black/55 text-white text-[10px] font-extrabold flex items-center justify-center">HABIS</span>` : ''}
+            </div>
+            <span class="text-[10px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full">${m.category || 'Seafood'}</span>
+            <h4 class="font-bold text-slate-900 text-xs mt-1 line-clamp-2">${m.name}</h4>
+            <p class="text-[10px] text-slate-500">${rp(m.price)} · ${m.soldCount || 0} terjual</p>
+          </div>
+          <div class="mt-2 flex gap-1.5">
+            <button onclick="window.openEditMenuModal('${m.id}')" class="flex-1 bg-sky-700 text-white text-[10px] font-bold py-1.5 rounded-lg">Edit / Foto</button>
+            <button onclick="window.toggleStock('${m.id}', ${m.available !== false})" class="px-2 py-1.5 rounded-lg text-[10px] font-bold ${m.available !== false ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'}">${m.available !== false ? 'Ada' : 'Habis'}</button>
+          </div>
+        </div>`).join('');
 
       // Orders
       const ol = document.getElementById('adminOrdersList');
@@ -196,29 +290,24 @@
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 space-y-2">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-sm text-sky-900">${o.id} — ${o.customerName}</span>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">${o.status}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${o.status === 'Ditolak' ? 'bg-red-100 text-red-700' : o.status === 'Selesai' ? 'bg-green-100 text-green-800' : 'bg-sky-100 text-sky-800'}">${o.status}</span>
           </div>
           <p class="text-xs text-slate-600">📞 ${o.customerPhone} · ${o.fulfillment === 'delivery' ? 'Diantar (' + o.zoneName + ')' : 'Ambil Sendiri'}</p>
           <p class="text-xs text-slate-700">${o.address}</p>
-          <div class="text-xs text-slate-600">${(o.items||[]).map(i => `${i.qty}× ${i.name}`).join(', ')} — <b>${rp(o.total)}</b></div>
-          <div class="flex flex-wrap gap-2 pt-1">
-            ${o.gps?.mapsUrl ? `<a href="${o.gps.mapsUrl}" target="_blank" class="bg-sky-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl">📍 Buka Google Maps</a>` : ''}
-            <button onclick="window.forwardCourier('${o.id}')" class="bg-green-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl">🛵 Teruskan ke Kurir WA</button>
-            <button onclick="window.setOrderStatus('${o.id}','Dimasak')" class="border border-sky-600 text-sky-700 text-xs font-bold px-3 py-1.5 rounded-xl">Dimasak</button>
-            <button onclick="window.setOrderStatus('${o.id}','Diantar')" class="border border-sky-600 text-sky-700 text-xs font-bold px-3 py-1.5 rounded-xl">Diantar</button>
-            <button onclick="window.setOrderStatus('${o.id}','Selesai')" class="border border-green-600 text-green-700 text-xs font-bold px-3 py-1.5 rounded-xl">Selesai</button>
+          <div class="text-xs text-slate-600">${(o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ')} — <b>${rp(o.total)}</b> (${o.paymentMethod || '-'})</div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button onclick="window.setOrderStatus('${o.id}','Pesanan diproses')" class="bg-green-500 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl">✅ Terima</button>
+            <button onclick="window.setOrderStatus('${o.id}','Ditolak')" class="bg-red-500 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl">❌ Tolak</button>
+            <button onclick="window.setOrderStatus('${o.id}','Sedang mencari Kurir')" class="border border-sky-600 text-sky-700 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">Cari Kurir</button>
+            <button onclick="window.setOrderStatus('${o.id}','Lagi memasak')" class="border border-sky-600 text-sky-700 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">Memasak</button>
+            <button onclick="window.setOrderStatus('${o.id}','Dalam pengantaran')" class="border border-sky-600 text-sky-700 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">Diantar</button>
+            <button onclick="window.setOrderStatus('${o.id}','Selesai')" class="border border-green-600 text-green-700 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">Selesai</button>
+          </div>
+          <div class="flex gap-2 pt-1">
+            ${o.gps?.mapsUrl ? `<a href="${o.gps.mapsUrl}" target="_blank" class="bg-sky-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl">📍 Maps</a>` : ''}
+            <button onclick="window.forwardCourier('${o.id}')" class="bg-green-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl">🛵 Kirim ke Kurir WA</button>
           </div>
         </div>`).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500">Belum ada pesanan masuk.</div>`;
-
-      // Menus
-      document.getElementById('adminMenusList').innerHTML = state.menus.map(m => `
-        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-sky-100 flex items-center justify-between">
-          <div>
-            <div class="font-bold text-xs text-slate-900">${m.icon || '🍽️'} ${m.name}</div>
-            <div class="text-[11px] text-sky-700 font-bold">${rp(m.price)} · ${m.soldCount || 0} terjual</div>
-          </div>
-          <button onclick="window.deleteMenu('${m.id}')" class="text-red-500 text-xs font-bold px-2 py-1">Hapus</button>
-        </div>`).join('');
 
       // Customers
       document.getElementById('adminCustomersList').innerHTML = state.users.length ? state.users.map(u => `
@@ -226,16 +315,20 @@
           <div class="text-xs">
             <div class="font-bold text-slate-900">${u.name || '-'} ${u.isBlocked ? '<span class="text-red-600">(DIBLOKIR)</span>' : ''}</div>
             <div class="text-slate-500">${u.email} · ${u.phone || '-'}</div>
+            <div class="text-green-700 font-bold">🪙 Saldo Koin: ${Number(u.coins || 0).toLocaleString('id-ID')}</div>
             ${u.lastLocation?.mapsUrl ? `<a href="${u.lastLocation.mapsUrl}" target="_blank" class="text-sky-700 font-bold underline">📍 Lihat Lokasi Terakhir</a>` : ''}
           </div>
-          <button onclick="window.toggleBlock('${u.uid}', ${!!u.isBlocked})" class="text-xs font-bold px-3 py-1.5 rounded-xl ${u.isBlocked ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'}">
-            ${u.isBlocked ? 'Buka Blokir' : 'Blokir'}
-          </button>
+          <button onclick="window.toggleBlock('${u.uid}', ${!!u.isBlocked})" class="text-xs font-bold px-3 py-1.5 rounded-xl ${u.isBlocked ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'}">${u.isBlocked ? 'Buka' : 'Blokir'}</button>
         </div>`).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500">Daftar pelanggan akan muncul otomatis saat Firebase terhubung.</div>`;
     }
 
     window.toggleShopOpen = async () => {
       state.settings.isOpen = !state.settings.isOpen;
+      if (state.isCloud) await setDoc(doc(db, 'settings', 'shop'), state.settings, { merge: true });
+      renderAll();
+    };
+    window.toggleCourier = async () => {
+      state.settings.courierAvailable = state.settings.courierAvailable === false ? true : false;
       if (state.isCloud) await setDoc(doc(db, 'settings', 'shop'), state.settings, { merge: true });
       renderAll();
     };
@@ -252,26 +345,515 @@
       const msg = `*ANTARAN BARU SEAFOOD LINTANG 9*\nNo: ${o.id}\nPemesan: ${o.customerName} (${o.customerPhone})\nAlamat: ${o.address}\n${o.gps?.mapsUrl ? '📍 Titik Peta: ' + o.gps.mapsUrl : ''}\nTagihan: *${rp(o.total)}* (${o.paymentMethod})`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     };
-    window.addMenu = async () => {
-      const name = document.getElementById('newMenuName').value.trim();
-      const price = Number(document.getElementById('newMenuPrice').value || 0);
-      const cat = document.getElementById('newMenuCat').value.trim() || 'Seafood';
-      if (!name || !price) return;
-      const m = { id: 'm-' + Date.now(), name, price, category: cat, icon: '🍽️', desc: '', soldCount: 0, available: true };
-      state.menus.push(m);
+
+    // Edit & Upload Foto Asli
+    window.openEditMenuModal = (id) => {
+      const m = id ? state.menus.find(x => x.id === id) : null;
+      document.getElementById('emTitle').textContent = m ? 'Edit Menu' : 'Tambah Menu Baru';
+      document.getElementById('emId').value = m ? m.id : '';
+      document.getElementById('emName').value = m ? m.name : '';
+      document.getElementById('emPrice').value = m ? m.price : '';
+      document.getElementById('emCat').value = m ? (m.category || 'Seafood') : 'Seafood';
+      document.getElementById('emDesc').value = m ? (m.desc || '') : '';
+      document.getElementById('emAvailable').checked = m ? m.available !== false : true;
+      document.getElementById('emDeleteBtn').classList.toggle('hidden', !m);
+      document.getElementById('emPhotoInput').value = '';
+      state.tempPhoto = m?.image || '';
+      document.getElementById('emPreview').innerHTML = state.tempPhoto ? `<img src="${state.tempPhoto}" class="w-full h-full object-cover" />` : (m?.icon || '🍽️');
+      document.getElementById('editMenuModal').classList.remove('hidden');
+    };
+    window.closeEditMenu = () => document.getElementById('editMenuModal').classList.add('hidden');
+    window.handlePhotoPick = (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const max = 480;
+          let w = img.width, h = img.height;
+          if (w > max) { h = Math.round(h * (max / w)); w = max; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          state.tempPhoto = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('emPreview').innerHTML = `<img src="${state.tempPhoto}" class="w-full h-full object-cover" />`;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+    window.saveMenu = async () => {
+      const id = document.getElementById('emId').value || ('m-' + Date.now());
+      const name = document.getElementById('emName').value.trim();
+      const price = Number(document.getElementById('emPrice').value || 0);
+      if (!name || !price) { alert('Isi nama dan harga menu.'); return; }
+      const existing = state.menus.find(x => x.id === id);
+      const m = {
+        id, name, price,
+        category: document.getElementById('emCat').value.trim() || 'Seafood',
+        desc: document.getElementById('emDesc').value.trim(),
+        available: document.getElementById('emAvailable').checked,
+        icon: existing?.icon || '🍽️',
+        soldCount: existing?.soldCount || 0,
+        image: state.tempPhoto || ''
+      };
+      if (existing) Object.assign(existing, m); else state.menus.push(m);
       localStorage.setItem('sl9_v3_menus', JSON.stringify(state.menus));
-      if (state.isCloud) await setDoc(doc(db, 'menus', m.id), m);
+      if (state.isCloud) await setDoc(doc(db, 'menus', id), m);
+      closeEditMenu(); renderAll();
+    };
+    window.toggleStock = async (id, cur) => {
+      const m = state.menus.find(x => x.id === id);
+      if (m) m.available = !cur;
+      localStorage.setItem('sl9_v3_menus', JSON.stringify(state.menus));
+      if (state.isCloud) await updateDoc(doc(db, 'menus', id), { available: !cur });
       renderAll();
     };
-    window.deleteMenu = async (id) => {
+    window.deleteCurrentMenu = async () => {
+      const id = document.getElementById('emId').value;
+      if (!id) return;
       state.menus = state.menus.filter(m => m.id !== id);
       localStorage.setItem('sl9_v3_menus', JSON.stringify(state.menus));
       if (state.isCloud) await deleteDoc(doc(db, 'menus', id));
+      closeEditMenu(); renderAll();
+    };
+    window.toggleBlock = async (uid, current) => { if (state.isCloud) await updateDoc(doc(db, 'users', uid), { isBlocked: !current }); };
+    window.saveSettings = async () => {
+      state.settings.shopName = document.getElementById('setShopName').value.trim();
+      state.settings.whatsapp = document.getElementById('setShopWa').value.trim();
+      if (state.isCloud) await setDoc(doc(db, 'settings', 'shop'), state.settings, { merge: true });
+      alert('Pengaturan tersimpan!');
+    };
+    window.seedToFirestore = async () => {
+      if (!state.isCloud) { alert('Sambungkan Firebase dulu.'); return; }
+      await setDoc(doc(db, 'settings', 'shop'), state.settings);
+      for (const m of state.menus) await setDoc(doc(db, 'menus', m.id), m);
+      alert('Data awal berhasil diisi ke Firestore!');
+    };
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Admin — Seafood Lintang 9</title>
+  <meta name="theme-color" content="#0369A1" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { --ocean: #0369A1; --ocean-dark: #0C4A6E; --bg-soft: #F2FAF9; }
+    body { background: var(--bg-soft); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .grad-header { background: linear-gradient(135deg, #0C4A6E 0%, #0369A1 55%, #0284C7 100%); }
+    .grad-banner { background: linear-gradient(135deg, #0C4A6E 0%, #0369A1 60%, #22C55E 100%); }
+  </style>
+</head>
+<body class="pb-24 text-slate-800 min-h-screen">
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 grad-header">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-xl space-y-4">
+      <div class="text-center">
+        <div class="w-12 h-12 rounded-2xl bg-sky-700 text-white font-black text-lg flex items-center justify-center mx-auto mb-2">L9</div>
+        <h1 class="font-extrabold text-lg text-slate-900">Panel Pemilik</h1>
+        <p class="text-xs text-slate-500">Seafood Lintang 9 · Simpang Empat</p>
+      </div>
+      <div class="space-y-2.5">
+        <input id="adminEmail" type="email" placeholder="Email Pemilik" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs" />
+        <input id="adminPass" type="password" placeholder="Password" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs" />
+      </div>
+      <div id="loginError" class="hidden text-xs text-red-600 font-semibold"></div>
+      <button onclick="loginAdmin()" class="w-full bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm py-2.5 rounded-xl">Masuk Panel Admin</button>
+      <button onclick="enterDemoMode()" class="w-full bg-green-100 hover:bg-green-200 text-green-900 font-bold text-xs py-2.5 rounded-xl">Buka Tanpa Firebase (Uji Coba Lokal)</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD ADMIN -->
+  <div id="adminApp" class="hidden">
+    <header class="grad-header text-white sticky top-0 z-30 shadow-md">
+      <div class="max-w-lg mx-auto px-4 pt-3 pb-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-white/15 border border-green-300/60 flex items-center justify-center font-black text-base">L9</div>
+          <div>
+            <h1 class="font-extrabold text-base leading-tight">Admin Lintang 9</h1>
+            <p id="modeLabel" class="text-[10px] text-green-200 font-semibold">Real-time Cloud</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="toggleShopBtn" onclick="toggleShopOpen()" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-green-400 text-slate-900">BUKA</button>
+          <button id="toggleCourierBtn" onclick="toggleCourier()" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/20 text-white">Kurir Siap</button>
+          <button onclick="logoutAdmin()" class="px-2 py-1 rounded-full text-[10px] font-bold bg-red-500/80 text-white">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-lg mx-auto px-4 pt-3 space-y-4">
+      <!-- Banner Info Alarm -->
+      <div class="grad-banner rounded-2xl p-3.5 text-white shadow-sm flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-extrabold bg-green-300 text-slate-900 px-2 py-0.5 rounded-full uppercase">Mode Kontrol</span>
+          <p class="text-xs mt-1 text-sky-50">Alarm suara aktif otomatis saat ada pesanan baru masuk.</p>
+        </div>
+        <button onclick="testAlarm()" class="bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shrink-0">🔔 Tes Alarm</button>
+      </div>
+
+      <!-- TAB: BERANDA / KELOLA MENU (IDENTIK PEMBELI + BISA EDIT) -->
+      <section id="at-menus" class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-900 text-sm">Kelola Menu & Foto Asli</h3>
+          <button onclick="openEditMenuModal(null)" class="bg-green-500 hover:bg-green-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">+ Tambah Menu</button>
+        </div>
+        <div id="adminMenusList" class="grid grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- TAB: PESANAN MASUK -->
+      <section id="at-orders" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-sky-100">
+          <h3 class="font-bold text-slate-900 text-sm">Pesanan Masuk</h3>
+          <p class="text-[11px] text-slate-500">Klik tahapan untuk mengubah status di layar pembeli secara otomatis.</p>
+        </div>
+        <div id="adminOrdersList" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB: PELANGGAN & KOIN -->
+      <section id="at-customers" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-sky-100">
+          <h3 class="font-bold text-slate-900 text-sm">Data Pelanggan & Saldo Koin</h3>
+        </div>
+        <div id="adminCustomersList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB: PENGATURAN -->
+      <section id="at-settings" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 space-y-3">
+          <h3 class="font-bold text-sm text-slate-900">Pengaturan Warung</h3>
+          <div>
+            <label class="text-xs font-bold text-slate-600">Nama Warung</label>
+            <input id="setShopName" type="text" class="w-full border rounded-xl px-3 py-2 text-xs mt-1" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-600">No. WhatsApp Warung (628...)</label>
+            <input id="setShopWa" type="text" class="w-full border rounded-xl px-3 py-2 text-xs mt-1" />
+          </div>
+          <button onclick="saveSettings()" class="w-full bg-sky-700 text-white text-xs font-bold py-2.5 rounded-xl">Simpan Pengaturan</button>
+          <hr />
+          <button onclick="seedToFirestore()" class="w-full bg-green-600 text-white text-xs font-bold py-2.5 rounded-xl">Isi Data Awal ke Firestore (Seed)</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAV (IDENTIK PEMBELI) -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-40">
+      <div class="max-w-lg mx-auto grid grid-cols-4 text-[11px] font-semibold">
+        <button onclick="switchAdminTab('menus')" data-at="menus" class="at-btn py-2.5 flex flex-col items-center gap-0.5 text-sky-700">
+          <span class="text-base">🍽️</span><span>Menu</span>
+        </button>
+        <button onclick="switchAdminTab('orders')" data-at="orders" class="at-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-500">
+          <span class="text-base">🧾</span><span>Pesanan</span>
+        </button>
+        <button onclick="switchAdminTab('customers')" data-at="customers" class="at-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-500">
+          <span class="text-base">👥</span><span>Pelanggan</span>
+        </button>
+        <button onclick="switchAdminTab('settings')" data-at="settings" class="at-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-500">
+          <span class="text-base">⚙️</span><span>Warung</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL: TAMBAH / EDIT MENU & UPLOAD FOTO -->
+  <div id="editMenuModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl p-5 max-h-[90vh] overflow-y-auto space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="emTitle" class="font-extrabold text-base text-slate-900">Edit Menu</h3>
+        <button onclick="closeEditMenu()" class="text-slate-400 text-xl font-bold">✕</button>
+      </div>
+      <input type="hidden" id="emId" />
+      <div class="flex items-center gap-3">
+        <div id="emPreview" class="w-20 h-20 rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-center text-3xl overflow-hidden shrink-0">🍽️</div>
+        <div class="space-y-1.5 flex-1">
+          <label class="text-xs font-bold text-slate-700 block">Upload Foto Makanan Asli (HP/PC)</label>
+          <input id="emPhotoInput" type="file" accept="image/*" onchange="handlePhotoPick(event)" class="text-[11px] w-full" />
+          <p class="text-[10px] text-slate-400">Otomatis dikompres agar ringan di Firestore.</p>
+        </div>
+      </div>
+      <input id="emName" type="text" placeholder="Nama menu" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="emPrice" type="number" placeholder="Harga (Rp)" class="border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+        <input id="emCat" type="text" placeholder="Kategori (Seafood)" class="border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+      </div>
+      <textarea id="emDesc" rows="2" placeholder="Deskripsi menu" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></textarea>
+      <label class="flex items-center gap-2 text-xs font-bold text-slate-700">
+        <input id="emAvailable" type="checkbox" checked class="accent-green-600 w-4 h-4" />
+        Stok Tersedia (centang = ada, hilangkan = Habis)
+      </label>
+      <div class="flex gap-2 pt-1">
+        <button onclick="saveMenu()" class="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold text-sm py-2.5 rounded-xl">Simpan Menu</button>
+        <button id="emDeleteBtn" onclick="deleteCurrentMenu()" class="bg-red-100 text-red-700 font-bold text-xs px-4 rounded-xl">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const MY_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAGd0hcUfslKQX8D1Ypyb4Ae2liGoiDPXE",
+      authDomain: "seafood-lintang-9.firebaseapp.com",
+      projectId: "seafood-lintang-9",
+      storageBucket: "seafood-lintang-9.firebasestorage.app",
+      messagingSenderId: "627793519460",
+      appId: "1:627793519460:web:3304bb43f9ab94b4f99071",
+      measurementId: "G-J22D5RV0XT"
+    };
+
+    const isCloudReady = MY_FIREBASE_CONFIG.apiKey && !MY_FIREBASE_CONFIG.apiKey.startsWith("GANTI_");
+    let db = null, auth = null;
+    if (isCloudReady) {
+      const app = initializeApp(MY_FIREBASE_CONFIG);
+      db = getFirestore(app);
+      auth = getAuth(app);
+    }
+
+    const state = {
+      isCloud: false,
+      settings: { shopName: 'Seafood Lintang 9', isOpen: true, courierAvailable: true, whatsapp: '6281234567890', openHours: '10:00 – 22:00 WITA' },
+      orders: JSON.parse(localStorage.getItem('sl9_v3_orders')) || [],
+      menus: JSON.parse(localStorage.getItem('sl9_v3_menus')) || [],
+      users: [],
+      knownOrderIds: new Set(),
+      firstLoadOrders: true,
+      tempPhoto: ''
+    };
+    const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+
+    function playAlarmBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [880, 1100, 880].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.value = 0.25;
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.22);
+          osc.stop(ctx.currentTime + i * 0.22 + 0.18);
+        });
+      } catch {}
+    }
+    window.testAlarm = () => playAlarmBeep();
+
+    window.loginAdmin = async () => {
+      const email = document.getElementById('adminEmail').value.trim();
+      const pass = document.getElementById('adminPass').value.trim();
+      if (!isCloudReady) { enterDemoMode(); return; }
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        state.isCloud = true; showApp(); subscribeCloud();
+      } catch (e) {
+        const err = document.getElementById('loginError');
+        err.textContent = 'Login gagal: ' + e.message; err.classList.remove('hidden');
+      }
+    };
+    window.enterDemoMode = () => { state.isCloud = false; showApp(); renderAll(); };
+    function showApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('adminApp').classList.remove('hidden');
+      document.getElementById('modeLabel').textContent = state.isCloud ? 'Real-time Cloud Firestore' : 'Mode Uji Coba Lokal';
+    }
+    window.logoutAdmin = async () => { if (state.isCloud) { try { await signOut(auth); } catch {} } location.reload(); };
+
+    function subscribeCloud() {
+      onSnapshot(doc(db, 'settings', 'shop'), (snap) => { if (snap.exists()) { state.settings = { ...state.settings, ...snap.data() }; renderAll(); } });
+      onSnapshot(collection(db, 'orders'), (snap) => {
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        if (!state.firstLoadOrders) {
+          const hasNew = list.some(o => !state.knownOrderIds.has(o.id));
+          if (hasNew) { playAlarmBeep(); switchAdminTab('orders'); }
+        }
+        state.knownOrderIds = new Set(list.map(o => o.id));
+        state.firstLoadOrders = false;
+        state.orders = list; renderAll();
+      });
+      onSnapshot(collection(db, 'menus'), (snap) => { state.menus = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderAll(); });
+      onSnapshot(collection(db, 'users'), (snap) => { state.users = snap.docs.map(d => ({ uid: d.id, ...d.data() })); renderAll(); });
+    }
+
+    window.switchAdminTab = (tab) => {
+      ['menus', 'orders', 'customers', 'settings'].forEach(t => document.getElementById('at-' + t).classList.toggle('hidden', t !== tab));
+      document.querySelectorAll('.at-btn').forEach(b => {
+        const act = b.dataset.at === tab;
+        b.classList.toggle('text-sky-700', act); b.classList.toggle('text-slate-500', !act);
+      });
+    };
+
+    function renderAll() {
+      const tBtn = document.getElementById('toggleShopBtn');
+      tBtn.textContent = state.settings.isOpen ? 'BUKA' : 'TUTUP';
+      tBtn.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold ' + (state.settings.isOpen ? 'bg-green-400 text-slate-900' : 'bg-red-500 text-white');
+      const cBtn = document.getElementById('toggleCourierBtn');
+      cBtn.textContent = state.settings.courierAvailable !== false ? 'Kurir Siap' : 'Kurir Penuh';
+      cBtn.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold ' + (state.settings.courierAvailable !== false ? 'bg-white/20 text-white' : 'bg-amber-400 text-slate-900');
+
+      document.getElementById('setShopName').value = state.settings.shopName || '';
+      document.getElementById('setShopWa').value = state.settings.whatsapp || '';
+
+      // Menus (Identik Pembeli + Edit)
+      document.getElementById('adminMenusList').innerHTML = state.menus.map(m => `
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-sky-100 flex flex-col justify-between ${m.available === false ? 'opacity-60' : ''}">
+          <div>
+            <div class="relative w-full h-24 rounded-xl bg-gradient-to-br from-sky-50 to-green-50 flex items-center justify-center text-4xl mb-2 overflow-hidden border border-sky-100/60">
+              ${m.image ? `<img src="${m.image}" class="w-full h-full object-cover" />` : (m.icon || '🍽️')}
+              ${m.available === false ? `<span class="absolute inset-0 bg-black/55 text-white text-[10px] font-extrabold flex items-center justify-center">HABIS</span>` : ''}
+            </div>
+            <span class="text-[10px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full">${m.category || 'Seafood'}</span>
+            <h4 class="font-bold text-slate-900 text-xs mt-1 line-clamp-2">${m.name}</h4>
+            <p class="text-[10px] text-slate-500">${rp(m.price)} · ${m.soldCount || 0} terjual</p>
+          </div>
+          <div class="mt-2 flex gap-1.5">
+            <button onclick="window.openEditMenuModal('${m.id}')" class="flex-1 bg-sky-700 text-white text-[10px] font-bold py-1.5 rounded-lg">Edit / Foto</button>
+            <button onclick="window.toggleStock('${m.id}', ${m.available !== false})" class="px-2 py-1.5 rounded-lg text-[10px] font-bold ${m.available !== false ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'}">${m.available !== false ? 'Ada' : 'Habis'}</button>
+          </div>
+        </div>`).join('');
+
+      // Orders
+      const ol = document.getElementById('adminOrdersList');
+      ol.innerHTML = state.orders.length ? state.orders.map(o => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-sm text-sky-900">${o.id} — ${o.customerName}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${o.status === 'Ditolak' ? 'bg-red-100 text-red-700' : o.status === 'Selesai' ? 'bg-green-100 text-green-800' : 'bg-sky-100 text-sky-800'}">${o.status}</span>
+          </div>
+          <p class="text-xs text-slate-600">📞 ${o.customerPhone} · ${o.fulfillment === 'delivery' ? 'Diantar (' + o.zoneName + ')' : 'Ambil Sendiri'}</p>
+          <p class="text-xs text-slate-700">${o.address}</p>
+          <div class="text-xs text-slate-600">${(o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ')} — <b>${rp(o.total)}</b> (${o.paymentMethod || '-'})</div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button onclick="window.setOrderStatus('${o.id}','Pesanan diproses')" class="bg-green-500 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl">✅ Terima</button>
+            <button onclick="window.setOrderStatus('${o.id}','Ditolak')" class="bg-red-500 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl">❌ Tolak</button>
+            <button onclick="window.setOrderStatus('${o.id}','Sedang mencari Kurir')" class="border border-sky-600 text-sky-700 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">Cari Kurir</button>
+            <button onclick="window.setOrderStatus('${o.id}','Lagi memasak')" class="border border-sky-600 text-sky-700 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">Memasak</button>
+            <button onclick="window.setOrderStatus('${o.id}','Dalam pengantaran')" class="border border-sky-600 text-sky-700 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">Diantar</button>
+            <button onclick="window.setOrderStatus('${o.id}','Selesai')" class="border border-green-600 text-green-700 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">Selesai</button>
+          </div>
+          <div class="flex gap-2 pt-1">
+            ${o.gps?.mapsUrl ? `<a href="${o.gps.mapsUrl}" target="_blank" class="bg-sky-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl">📍 Maps</a>` : ''}
+            <button onclick="window.forwardCourier('${o.id}')" class="bg-green-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl">🛵 Kirim ke Kurir WA</button>
+          </div>
+        </div>`).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500">Belum ada pesanan masuk.</div>`;
+
+      // Customers
+      document.getElementById('adminCustomersList').innerHTML = state.users.length ? state.users.map(u => `
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-sky-100 flex items-center justify-between gap-2">
+          <div class="text-xs">
+            <div class="font-bold text-slate-900">${u.name || '-'} ${u.isBlocked ? '<span class="text-red-600">(DIBLOKIR)</span>' : ''}</div>
+            <div class="text-slate-500">${u.email} · ${u.phone || '-'}</div>
+            <div class="text-green-700 font-bold">🪙 Saldo Koin: ${Number(u.coins || 0).toLocaleString('id-ID')}</div>
+            ${u.lastLocation?.mapsUrl ? `<a href="${u.lastLocation.mapsUrl}" target="_blank" class="text-sky-700 font-bold underline">📍 Lihat Lokasi Terakhir</a>` : ''}
+          </div>
+          <button onclick="window.toggleBlock('${u.uid}', ${!!u.isBlocked})" class="text-xs font-bold px-3 py-1.5 rounded-xl ${u.isBlocked ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'}">${u.isBlocked ? 'Buka' : 'Blokir'}</button>
+        </div>`).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500">Daftar pelanggan akan muncul otomatis saat Firebase terhubung.</div>`;
+    }
+
+    window.toggleShopOpen = async () => {
+      state.settings.isOpen = !state.settings.isOpen;
+      if (state.isCloud) await setDoc(doc(db, 'settings', 'shop'), state.settings, { merge: true });
       renderAll();
     };
-    window.toggleBlock = async (uid, current) => {
-      if (state.isCloud) await updateDoc(doc(db, 'users', uid), { isBlocked: !current });
+    window.toggleCourier = async () => {
+      state.settings.courierAvailable = state.settings.courierAvailable === false ? true : false;
+      if (state.isCloud) await setDoc(doc(db, 'settings', 'shop'), state.settings, { merge: true });
+      renderAll();
     };
+    window.setOrderStatus = async (id, status) => {
+      const o = state.orders.find(x => x.id === id);
+      if (o) o.status = status;
+      localStorage.setItem('sl9_v3_orders', JSON.stringify(state.orders));
+      if (state.isCloud) await updateDoc(doc(db, 'orders', id), { status });
+      renderAll();
+    };
+    window.forwardCourier = (id) => {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      const msg = `*ANTARAN BARU SEAFOOD LINTANG 9*\nNo: ${o.id}\nPemesan: ${o.customerName} (${o.customerPhone})\nAlamat: ${o.address}\n${o.gps?.mapsUrl ? '📍 Titik Peta: ' + o.gps.mapsUrl : ''}\nTagihan: *${rp(o.total)}* (${o.paymentMethod})`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    // Edit & Upload Foto Asli
+    window.openEditMenuModal = (id) => {
+      const m = id ? state.menus.find(x => x.id === id) : null;
+      document.getElementById('emTitle').textContent = m ? 'Edit Menu' : 'Tambah Menu Baru';
+      document.getElementById('emId').value = m ? m.id : '';
+      document.getElementById('emName').value = m ? m.name : '';
+      document.getElementById('emPrice').value = m ? m.price : '';
+      document.getElementById('emCat').value = m ? (m.category || 'Seafood') : 'Seafood';
+      document.getElementById('emDesc').value = m ? (m.desc || '') : '';
+      document.getElementById('emAvailable').checked = m ? m.available !== false : true;
+      document.getElementById('emDeleteBtn').classList.toggle('hidden', !m);
+      document.getElementById('emPhotoInput').value = '';
+      state.tempPhoto = m?.image || '';
+      document.getElementById('emPreview').innerHTML = state.tempPhoto ? `<img src="${state.tempPhoto}" class="w-full h-full object-cover" />` : (m?.icon || '🍽️');
+      document.getElementById('editMenuModal').classList.remove('hidden');
+    };
+    window.closeEditMenu = () => document.getElementById('editMenuModal').classList.add('hidden');
+    window.handlePhotoPick = (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const max = 480;
+          let w = img.width, h = img.height;
+          if (w > max) { h = Math.round(h * (max / w)); w = max; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          state.tempPhoto = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('emPreview').innerHTML = `<img src="${state.tempPhoto}" class="w-full h-full object-cover" />`;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+    window.saveMenu = async () => {
+      const id = document.getElementById('emId').value || ('m-' + Date.now());
+      const name = document.getElementById('emName').value.trim();
+      const price = Number(document.getElementById('emPrice').value || 0);
+      if (!name || !price) { alert('Isi nama dan harga menu.'); return; }
+      const existing = state.menus.find(x => x.id === id);
+      const m = {
+        id, name, price,
+        category: document.getElementById('emCat').value.trim() || 'Seafood',
+        desc: document.getElementById('emDesc').value.trim(),
+        available: document.getElementById('emAvailable').checked,
+        icon: existing?.icon || '🍽️',
+        soldCount: existing?.soldCount || 0,
+        image: state.tempPhoto || ''
+      };
+      if (existing) Object.assign(existing, m); else state.menus.push(m);
+      localStorage.setItem('sl9_v3_menus', JSON.stringify(state.menus));
+      if (state.isCloud) await setDoc(doc(db, 'menus', id), m);
+      closeEditMenu(); renderAll();
+    };
+    window.toggleStock = async (id, cur) => {
+      const m = state.menus.find(x => x.id === id);
+      if (m) m.available = !cur;
+      localStorage.setItem('sl9_v3_menus', JSON.stringify(state.menus));
+      if (state.isCloud) await updateDoc(doc(db, 'menus', id), { available: !cur });
+      renderAll();
+    };
+    window.deleteCurrentMenu = async () => {
+      const id = document.getElementById('emId').value;
+      if (!id) return;
+      state.menus = state.menus.filter(m => m.id !== id);
+      localStorage.setItem('sl9_v3_menus', JSON.stringify(state.menus));
+      if (state.isCloud) await deleteDoc(doc(db, 'menus', id));
+      closeEditMenu(); renderAll();
+    };
+    window.toggleBlock = async (uid, current) => { if (state.isCloud) await updateDoc(doc(db, 'users', uid), { isBlocked: !current }); };
     window.saveSettings = async () => {
       state.settings.shopName = document.getElementById('setShopName').value.trim();
       state.settings.whatsapp = document.getElementById('setShopWa').value.trim();
