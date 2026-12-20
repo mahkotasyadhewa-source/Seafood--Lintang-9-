@@ -16,7 +16,7 @@
     .grad-banner { background: linear-gradient(135deg, #0C4A6E 0%, #0369A1 60%, #22C55E 100%); }
   </style>
 </head>
-<body class="pb-24 text-slate-800 min-h-screen">
+<body class="pb-20 text-slate-800 min-h-[100dvh]">
 
   <!-- LOGIN SCREEN -->
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 grad-header">
@@ -55,7 +55,7 @@
       </div>
     </header>
 
-    <main class="max-w-lg mx-auto px-4 pt-3 space-y-4">
+    <main class="max-w-lg mx-auto px-3.5 pt-2.5 space-y-2.5">
       <!-- Banner Info Alarm -->
       <div class="grad-banner rounded-2xl p-3.5 text-white shadow-sm flex items-center justify-between gap-2">
         <div>
@@ -94,7 +94,7 @@
       <!-- TAB: PENGATURAN WARUNG & WILAYAH -->
       <section id="at-settings" class="hidden space-y-4">
         <!-- PROFIL & FOTO WARUNG -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 space-y-3">
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-sky-100 space-y-2">
           <h3 class="font-bold text-sm text-slate-900">Profil, Foto Logo & Jam Buka Warung</h3>
           <div class="flex items-center gap-3">
             <div id="shopLogoPreview" class="w-16 h-16 rounded-2xl bg-sky-700 text-white font-black text-xl flex items-center justify-center overflow-hidden shrink-0 border border-sky-200">L9</div>
@@ -122,7 +122,7 @@
         </div>
 
         <!-- KELOLA WILAYAH / ZONA ONGKIR -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 space-y-3">
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-sky-100 space-y-2">
           <div class="flex items-center justify-between">
             <div>
               <h3 class="font-bold text-sm text-slate-900">Kelola Wilayah & Ongkir</h3>
@@ -130,7 +130,7 @@
             </div>
             <button onclick="openEditZoneModal(null)" class="bg-green-500 hover:bg-green-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shrink-0">+ Wilayah</button>
           </div>
-          <div id="adminZonesList" class="space-y-2"></div>
+          <div id="adminZonesList" class="space-y-1.5"></div>
         </div>
 
         <!-- SEED DATA -->
@@ -139,7 +139,7 @@
         </div>
 
         <!-- PASANG APLIKASI ADMIN -->
-        <div class="grad-banner rounded-2xl p-4 text-white shadow-sm space-y-2.5">
+        <div class="grad-banner rounded-2xl p-3 text-white shadow-sm space-y-2">
           <h3 class="font-extrabold text-base">Pasang Aplikasi Admin di HP</h3>
           <p class="text-xs text-sky-100">Tambahkan ikon <b>Admin Lintang 9</b> ke layar utama HP/tablet agar mudah dipindahkan saat ganti HP.</p>
           <button id="installAdminBtn" onclick="installAdminPWA()"
