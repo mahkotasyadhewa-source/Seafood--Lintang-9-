@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Seafood Lintang 9</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #F2FAF9; font-family: system-ui, -apple-system, sans-serif; }
+    .grad-admin { background: linear-gradient(135deg, #0C4A6E 0%, #0369A1 100%); }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen">
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 grad-admin">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-xl space-y-4">
+      <div class="text-center">
+        <div class="w-12 h-12 rounded-2xl bg-sky-700 text-white font-black text-lg flex items-center justify-center mx-auto mb-2">L9</div>
+        <h1 class="font-extrabold text-lg text-slate-900">Panel Pemilik</h1>
+        <p class="text-xs text-slate-500">Seafood Lintang 9 · Simpang Empat</p>
+      </div>
+      <div class="space-y-2.5">
+        <input id="adminEmail" type="email" placeholder="Email Pemilik" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs" />
+        <input id="adminPass" type="password" placeholder="Password" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs" />
+      </div>
+      <div id="loginError" class="hidden text-xs text-red-600 font-semibold"></div>
+      <button onclick="loginAdmin()" class="w-full bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm py-2.5 rounded-xl">
+        Masuk Panel Admin
+      </button>
+      <button onclick="enterDemoMode()" class="w-full bg-green-100 hover:bg-green-200 text-green-900 font-bold text-xs py-2.5 rounded-xl">
+        Buka Tanpa Firebase (Uji Coba Lokal)
+      </button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="adminApp" class="hidden pb-20 md:pb-6">
+    <header class="grad-admin text-white sticky top-0 z-30 shadow">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div>
+          <h1 class="font-extrabold text-base">Admin Seafood Lintang 9</h1>
+          <p id="modeLabel" class="text-[11px] text-green-200 font-semibold">Siap digunakan</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="toggleShopBtn" onclick="toggleShopOpen()" class="px-3 py-1.5 rounded-full text-xs font-bold bg-green-400 text-slate-900">
+            BUKA
+          </button>
+          <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25">
+            Keluar
+          </button>
+        </div>
+      </div>
+      <div class="max-w-5xl mx-auto px-4 flex gap-2 overflow-x-auto pb-2 text-xs font-bold">
+        <button onclick="switchAdminTab('orders')" data-at="orders" class="at-btn px-3 py-1.5 rounded-xl bg-white text-sky-900 shrink-0">Pesanan</button>
+        <button onclick="switchAdminTab('menus')" data-at="menus" class="at-btn px-3 py-1.5 rounded-xl bg-white/15 text-white shrink-0">Menu</button>
+        <button onclick="switchAdminTab('customers')" data-at="customers" class="at-btn px-3 py-1.5 rounded-xl bg-white/15 text-white shrink-0">Pelanggan</button>
+        <button onclick="switchAdminTab('settings')" data-at="settings" class="at-btn px-3 py-1.5 rounded-xl bg-white/15 text-white shrink-0">Pengaturan</button>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 pt-4 space-y-4">
+      <!-- TAB: PESANAN -->
+      <section id="at-orders" class="space-y-3">
+        <div id="adminOrdersList" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB: MENU -->
+      <section id="at-menus" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 grid grid-cols-2 md:grid-cols-4 gap-2">
+          <input id="newMenuName" type="text" placeholder="Nama menu" class="border rounded-xl px-3 py-2 text-xs" />
+          <input id="newMenuPrice" type="number" placeholder="Harga (Rp)" class="border rounded-xl px-3 py-2 text-xs" />
+          <input id="newMenuCat" type="text" placeholder="Kategori (Seafood)" class="border rounded-xl px-3 py-2 text-xs" />
+          <button onclick="addMenu()" class="bg-green-500 hover:bg-green-600 text-white font-bold text-xs rounded-xl py-2">+ Tambah Menu</button>
+        </div>
+        <div id="adminMenusList" class="grid md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- TAB: PELANGGAN -->
+      <section id="at-customers" class="hidden space-y-3">
+        <div id="adminCustomersList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB: PENGATURAN -->
+      <section id="at-settings" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 space-y-3">
+          <h3 class="font-bold text-sm text-slate-900">Pengaturan Warung</h3>
+          <div class="grid md:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-bold text-slate-600">Nama Warung</label>
+              <input id="setShopName" type="text" class="w-full border rounded-xl px-3 py-2 text-xs mt-1" />
+            </div>
+            <div>
+              <label class="text-xs font-bold text-slate-600">No. WhatsApp Warung (628...)</label>
+              <input id="setShopWa" type="text" class="w-full border rounded-xl px-3 py-2 text-xs mt-1" />
+            </div>
+          </div>
+          <button onclick="saveSettings()" class="bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-xl">Simpan Pengaturan</button>
+          <hr />
+          <button onclick="seedToFirestore()" class="bg-green-600 text-white text-xs font-bold px-4 py-2 rounded-xl">Isi Data Awal ke Firestore (Seed)</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+  apiKey: "AIzaSyAGd0hcUfslKQX8D1Ypyb4Ae2liGoiDPXE",
+  authDomain: "seafood-lintang-9.firebaseapp.com",
+  projectId: "seafood-lintang-9",
+  storageBucket: "seafood-lintang-9.firebasestorage.app",
+  messagingSenderId: "627793519460",
+  appId: "1:627793519460:web:3304bb43f9ab94b4f99071",
+  measurementId: "G-J22D5RV0XT"
+};
+
+    const isCloudReady = MY_FIREBASE_CONFIG.apiKey && !MY_FIREBASE_CONFIG.apiKey.startsWith("GANTI_");
+    let db = null, auth = null;
+    if (isCloudReady) {
+      const app = initializeApp(MY_FIREBASE_CONFIG);
+      db = getFirestore(app);
+      auth = getAuth(app);
+    }
+
+    const state = {
+      isCloud: false,
+      settings: { shopName: 'Seafood Lintang 9', isOpen: true, whatsapp: '6281234567890', openHours: '10:00 – 22:00 WITA' },
+      orders: JSON.parse(localStorage.getItem('sl9_v3_orders')) || [],
+      menus: JSON.parse(localStorage.getItem('sl9_v3_menus')) || [],
+      users: []
+    };
+    const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+
+    window.loginAdmin = async () => {
+      const email = document.getElementById('adminEmail').value.trim();
+      const pass = document.getElementById('adminPass').value.trim();
+      if (!isCloudReady) { enterDemoMode(); return; }
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        state.isCloud = true;
+        showApp();
+        subscribeCloud();
+      } catch (e) {
+        const err = document.getElementById('loginError');
+        err.textContent = 'Login gagal: ' + e.message;
+        err.classList.remove('hidden');
+      }
+    };
+
+    window.enterDemoMode = () => {
+      state.isCloud = false;
+      showApp();
+      renderAll();
+    };
+
+    function showApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('adminApp').classList.remove('hidden');
+      document.getElementById('modeLabel').textContent = state.isCloud ? 'Terhubung Cloud Firestore (Real-time)' : 'Mode Uji Coba Lokal (localStorage)';
+    }
+
+    window.logoutAdmin = async () => {
+      if (state.isCloud) { try { await signOut(auth); } catch {} }
+      location.reload();
+    };
+
+    function subscribeCloud() {
+      onSnapshot(doc(db, 'settings', 'shop'), (snap) => { if (snap.exists()) { state.settings = { ...state.settings, ...snap.data() }; renderAll(); } });
+      onSnapshot(collection(db, 'orders'), (snap) => { state.orders = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||'').localeCompare(a.createdAt||'')); renderAll(); });
+      onSnapshot(collection(db, 'menus'), (snap) => { state.menus = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderAll(); });
+      onSnapshot(collection(db, 'users'), (snap) => { state.users = snap.docs.map(d => ({ uid: d.id, ...d.data() })); renderAll(); });
+    }
+
+    window.switchAdminTab = (tab) => {
+      ['orders', 'menus', 'customers', 'settings'].forEach(t => document.getElementById('at-' + t).classList.toggle('hidden', t !== tab));
+      document.querySelectorAll('.at-btn').forEach(b => {
+        const act = b.dataset.at === tab;
+        b.className = 'at-btn px-3 py-1.5 rounded-xl shrink-0 ' + (act ? 'bg-white text-sky-900' : 'bg-white/15 text-white');
+      });
+    };
+
+    function renderAll() {
+      const tBtn = document.getElementById('toggleShopBtn');
+      tBtn.textContent = state.settings.isOpen ? 'BUKA' : 'TUTUP';
+      tBtn.className = 'px-3 py-1.5 rounded-full text-xs font-bold ' + (state.settings.isOpen ? 'bg-green-400 text-slate-900' : 'bg-red-500 text-white');
+      document.getElementById('setShopName').value = state.settings.shopName || '';
+      document.getElementById('setShopWa').value = state.settings.whatsapp || '';
+
+      // Orders
+      const ol = document.getElementById('adminOrdersList');
+      ol.innerHTML = state.orders.length ? state.orders.map(o => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-sm text-sky-900">${o.id} — ${o.customerName}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">${o.status}</span>
+          </div>
+          <p class="text-xs text-slate-600">📞 ${o.customerPhone} · ${o.fulfillment === 'delivery' ? 'Diantar (' + o.zoneName + ')' : 'Ambil Sendiri'}</p>
+          <p class="text-xs text-slate-700">${o.address}</p>
+          <div class="text-xs text-slate-600">${(o.items||[]).map(i => `${i.qty}× ${i.name}`).join(', ')} — <b>${rp(o.total)}</b></div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            ${o.gps?.mapsUrl ? `<a href="${o.gps.mapsUrl}" target="_blank" class="bg-sky-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl">📍 Buka Google Maps</a>` : ''}
+            <button onclick="window.forwardCourier('${o.id}')" class="bg-green-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl">🛵 Teruskan ke Kurir WA</button>
+            <button onclick="window.setOrderStatus('${o.id}','Dimasak')" class="border border-sky-600 text-sky-700 text-xs font-bold px-3 py-1.5 rounded-xl">Dimasak</button>
+            <button onclick="window.setOrderStatus('${o.id}','Diantar')" class="border border-sky-600 text-sky-700 text-xs font-bold px-3 py-1.5 rounded-xl">Diantar</button>
+            <button onclick="window.setOrderStatus('${o.id}','Selesai')" class="border border-green-600 text-green-700 text-xs font-bold px-3 py-1.5 rounded-xl">Selesai</button>
+          </div>
+        </div>`).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500">Belum ada pesanan masuk.</div>`;
+
+      // Menus
+      document.getElementById('adminMenusList').innerHTML = state.menus.map(m => `
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-sky-100 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-xs text-slate-900">${m.icon || '🍽️'} ${m.name}</div>
+            <div class="text-[11px] text-sky-700 font-bold">${rp(m.price)} · ${m.soldCount || 0} terjual</div>
+          </div>
+          <button onclick="window.deleteMenu('${m.id}')" class="text-red-500 text-xs font-bold px-2 py-1">Hapus</button>
+        </div>`).join('');
+
+      // Customers
+      document.getElementById('adminCustomersList').innerHTML = state.users.length ? state.users.map(u => `
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-sky-100 flex items-center justify-between gap-2">
+          <div class="text-xs">
+            <div class="font-bold text-slate-900">${u.name || '-'} ${u.isBlocked ? '<span class="text-red-600">(DIBLOKIR)</span>' : ''}</div>
+            <div class="text-slate-500">${u.email} · ${u.phone || '-'}</div>
+            ${u.lastLocation?.mapsUrl ? `<a href="${u.lastLocation.mapsUrl}" target="_blank" class="text-sky-700 font-bold underline">📍 Lihat Lokasi Terakhir</a>` : ''}
+          </div>
+          <button onclick="window.toggleBlock('${u.uid}', ${!!u.isBlocked})" class="text-xs font-bold px-3 py-1.5 rounded-xl ${u.isBlocked ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'}">
+            ${u.isBlocked ? 'Buka Blokir' : 'Blokir'}
+          </button>
+        </div>`).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500">Daftar pelanggan akan muncul otomatis saat Firebase terhubung.</div>`;
+    }
+
+    window.toggleShopOpen = async () => {
+      state.settings.isOpen = !state.settings.isOpen;
+      if (state.isCloud) await setDoc(doc(db, 'settings', 'shop'), state.settings, { merge: true });
+      renderAll();
+    };
+    window.setOrderStatus = async (id, status) => {
+      const o = state.orders.find(x => x.id === id);
+      if (o) o.status = status;
+      localStorage.setItem('sl9_v3_orders', JSON.stringify(state.orders));
+      if (state.isCloud) await updateDoc(doc(db, 'orders', id), { status });
+      renderAll();
+    };
+    window.forwardCourier = (id) => {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      const msg = `*ANTARAN BARU SEAFOOD LINTANG 9*\nNo: ${o.id}\nPemesan: ${o.customerName} (${o.customerPhone})\nAlamat: ${o.address}\n${o.gps?.mapsUrl ? '📍 Titik Peta: ' + o.gps.mapsUrl : ''}\nTagihan: *${rp(o.total)}* (${o.paymentMethod})`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+    window.addMenu = async () => {
+      const name = document.getElementById('newMenuName').value.trim();
+      const price = Number(document.getElementById('newMenuPrice').value || 0);
+      const cat = document.getElementById('newMenuCat').value.trim() || 'Seafood';
+      if (!name || !price) return;
+      const m = { id: 'm-' + Date.now(), name, price, category: cat, icon: '🍽️', desc: '', soldCount: 0, available: true };
+      state.menus.push(m);
+      localStorage.setItem('sl9_v3_menus', JSON.stringify(state.menus));
+      if (state.isCloud) await setDoc(doc(db, 'menus', m.id), m);
+      renderAll();
+    };
+    window.deleteMenu = async (id) => {
+      state.menus = state.menus.filter(m => m.id !== id);
+      localStorage.setItem('sl9_v3_menus', JSON.stringify(state.menus));
+      if (state.isCloud) await deleteDoc(doc(db, 'menus', id));
+      renderAll();
+    };
+    window.toggleBlock = async (uid, current) => {
+      if (state.isCloud) await updateDoc(doc(db, 'users', uid), { isBlocked: !current });
+    };
+    window.saveSettings = async () => {
+      state.settings.shopName = document.getElementById('setShopName').value.trim();
+      state.settings.whatsapp = document.getElementById('setShopWa').value.trim();
+      if (state.isCloud) await setDoc(doc(db, 'settings', 'shop'), state.settings, { merge: true });
+      alert('Pengaturan tersimpan!');
+    };
+    window.seedToFirestore = async () => {
+      if (!state.isCloud) { alert('Sambungkan Firebase dulu.'); return; }
+      await setDoc(doc(db, 'settings', 'shop'), state.settings);
+      for (const m of state.menus) await setDoc(doc(db, 'menus', m.id), m);
+      alert('Data awal berhasil diisi ke Firestore!');
+    };
+  </script>
+</body>
+</html>
