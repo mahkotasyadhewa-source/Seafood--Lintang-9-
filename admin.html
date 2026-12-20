@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Admin — Seafood Lintang 9</title>
   <meta name="theme-color" content="#0369A1" />
+  <link rel="manifest" href="./manifest-admin.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root { --ocean: #0369A1; --ocean-dark: #0C4A6E; --bg-soft: #F2FAF9; }
@@ -62,7 +65,7 @@
         <button onclick="testAlarm()" class="bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shrink-0">🔔 Tes Alarm</button>
       </div>
 
-      <!-- TAB: BERANDA / KELOLA MENU (IDENTIK PEMBELI + BISA EDIT) -->
+      <!-- TAB: BERANDA / KELOLA MENU -->
       <section id="at-menus" class="space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="font-bold text-slate-900 text-sm">Kelola Menu & Foto Asli</h3>
@@ -104,10 +107,20 @@
           <hr />
           <button onclick="seedToFirestore()" class="w-full bg-green-600 text-white text-xs font-bold py-2.5 rounded-xl">Isi Data Awal ke Firestore (Seed)</button>
         </div>
+
+        <!-- PASANG APLIKASI ADMIN -->
+        <div class="grad-banner rounded-2xl p-4 text-white shadow-sm space-y-2.5">
+          <h3 class="font-extrabold text-base">Pasang Aplikasi Admin di HP</h3>
+          <p class="text-xs text-sky-100">Tambahkan ikon <b>Admin Lintang 9</b> ke layar utama HP/tablet agar mudah dipindahkan saat ganti HP.</p>
+          <button id="installAdminBtn" onclick="installAdminPWA()"
+            class="w-full bg-green-400 hover:bg-green-300 text-slate-900 font-extrabold text-sm py-2.5 rounded-xl transition">
+            Pasang Aplikasi ke Layar Utama
+          </button>
+        </div>
       </section>
     </main>
 
-    <!-- BOTTOM NAV (IDENTIK PEMBELI) -->
+    <!-- BOTTOM NAV -->
     <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-40">
       <div class="max-w-lg mx-auto grid grid-cols-4 text-[11px] font-semibold">
         <button onclick="switchAdminTab('menus')" data-at="menus" class="at-btn py-2.5 flex flex-col items-center gap-0.5 text-sky-700">
@@ -190,7 +203,8 @@
       users: [],
       knownOrderIds: new Set(),
       firstLoadOrders: true,
-      tempPhoto: ''
+      tempPhoto: '',
+      deferredPrompt: null
     };
     const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
 
@@ -266,7 +280,6 @@
       document.getElementById('setShopName').value = state.settings.shopName || '';
       document.getElementById('setShopWa').value = state.settings.whatsapp || '';
 
-      // Menus (Identik Pembeli + Edit)
       document.getElementById('adminMenusList').innerHTML = state.menus.map(m => `
         <div class="bg-white rounded-2xl p-3 shadow-sm border border-sky-100 flex flex-col justify-between ${m.available === false ? 'opacity-60' : ''}">
           <div>
@@ -284,7 +297,6 @@
           </div>
         </div>`).join('');
 
-      // Orders
       const ol = document.getElementById('adminOrdersList');
       ol.innerHTML = state.orders.length ? state.orders.map(o => `
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 space-y-2">
@@ -309,7 +321,6 @@
           </div>
         </div>`).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500">Belum ada pesanan masuk.</div>`;
 
-      // Customers
       document.getElementById('adminCustomersList').innerHTML = state.users.length ? state.users.map(u => `
         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-sky-100 flex items-center justify-between gap-2">
           <div class="text-xs">
@@ -346,7 +357,6 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     };
 
-    // Edit & Upload Foto Asli
     window.openEditMenuModal = (id) => {
       const m = id ? state.menus.find(x => x.id === id) : null;
       document.getElementById('emTitle').textContent = m ? 'Edit Menu' : 'Tambah Menu Baru';
@@ -431,6 +441,26 @@
       for (const m of state.menus) await setDoc(doc(db, 'menus', m.id), m);
       alert('Data awal berhasil diisi ke Firestore!');
     };
+
+    // Fitur Instal Aplikasi (PWA)
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      state.deferredPrompt = e;
+    });
+    window.installAdminPWA = async () => {
+      if (state.deferredPrompt) {
+        state.deferredPrompt.prompt();
+        await state.deferredPrompt.userChoice;
+        state.deferredPrompt = null;
+      } else {
+        alert('Buka link admin ini lewat Chrome, lalu pilih menu titik tiga (⋮) → Instal aplikasi / Tambahkan ke Layar Utama.');
+      }
+    };
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
