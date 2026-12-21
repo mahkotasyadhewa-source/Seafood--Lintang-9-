@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Kurir — Seafood Lintang 9</title>
+  <meta name="theme-color" content="#0C4A6E" />
+  <link rel="manifest" href="./manifest-kurir.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="../icons/icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { --ocean-dark: #0C4A6E; --ocean: #0369A1; --mint: #22C55E; --bg-soft: #F2FAF9; }
+    html, body {
+      background: var(--bg-soft);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: min(100vw, 44rem);
+      margin-inline: auto;
+    }
+    @media (min-width: 1024px) {
+      .app-shell { max-width: 60rem; }
+    }
+    .grad-head { background: linear-gradient(135deg, #0C4A6E 0%, #0369A1 60%, #16A34A 100%); }
+  </style>
+</head>
+<body class="text-slate-800" style="padding-bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px));">
+  <header class="grad-head text-white sticky top-0 z-30 shadow-md">
+    <div class="app-shell px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="courierLogo" class="w-10 h-10 rounded-xl bg-white/15 border border-green-300/60 flex items-center justify-center font-black text-sm overflow-hidden shrink-0">L9</div>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm sm:text-base leading-tight truncate">Panel Kurir · Seafood Lintang 9</h1>
+          <p id="courierShopMeta" class="text-[10px] text-green-100 truncate">Menghubungkan ke Firestore...</p>
+        </div>
+      </div>
+      <button onclick="unlockAlarm()" id="soundBtn" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-300 text-slate-900 shrink-0">🔔 Aktifkan Suara</button>
+    </div>
+  </header>
+
+  <main class="app-shell px-3 sm:px-5 pt-3 space-y-3">
+    <div class="bg-white rounded-2xl p-3 border border-sky-100 shadow-sm flex flex-wrap items-center justify-between gap-2">
+      <div class="flex gap-1.5 overflow-x-auto" id="filterBar">
+        <button onclick="setFilter('active')" data-f="active" class="f-btn px-3 py-1.5 rounded-full text-xs font-bold bg-sky-700 text-white">Tugas Aktif</button>
+        <button onclick="setFilter('pickup_ready')" data-f="pickup_ready" class="f-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">Siap Antar / Cari Kurir</button>
+        <button onclick="setFilter('done')" data-f="done" class="f-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">Selesai</button>
+      </div>
+      <span id="orderCount" class="text-xs font-extrabold text-sky-900">0 pesanan</span>
+    </div>
+
+    <div id="ordersList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, updateDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const MY_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAGd0hcUfslKQX8D1Ypyb4Ae2liGoiDPXE",
+      authDomain: "seafood-lintang-9.firebaseapp.com",
+      projectId: "seafood-lintang-9",
+      storageBucket: "seafood-lintang-9.firebasestorage.app",
+      messagingSenderId: "627793519460",
+      appId: "1:627793519460:web:3304bb43f9ab94b4f99071",
+      measurementId: "G-J22D5RV0XT"
+    };
+
+    const app = initializeApp(MY_FIREBASE_CONFIG);
+    const db = getFirestore(app);
+
+    const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+    let audioCtx = null;
+    let knownIds = null;
+    let allOrders = [];
+    let currentFilter = 'active';
+
+    window.unlockAlarm = () => {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = audioCtx || new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        playBeep();
+        document.getElementById('soundBtn').textContent = '🔔 Suara Aktif';
+      } catch (e) {
+        alert('Audio gagal diaktifkan di perangkat ini.');
+      }
+    };
+
+    function playBeep() {
+      if (!audioCtx) return;
+      [0, 0.22, 0.44].forEach((offset) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime + offset);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + offset + 0.16);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + offset);
+        osc.stop(audioCtx.currentTime + offset + 0.18);
+      });
+    }
+
+    window.setFilter = (f) => {
+      currentFilter = f;
+      document.querySelectorAll('.f-btn').forEach((b) => {
+        const active = b.dataset.f === f;
+        b.className = 'f-btn px-3 py-1.5 rounded-full text-xs font-bold ' + (active ? 'bg-sky-700 text-white' : 'bg-slate-100 text-slate-700');
+      });
+      renderOrders();
+    };
+
+    window.updateOrderStatus = async (id, status) => {
+      try {
+        await updateDoc(doc(db, 'orders', id), { status, updatedAt: new Date().toISOString() });
+      } catch (err) {
+        alert('Gagal update status: ' + err.message);
+      }
+    };
+
+    function formatWaLink(o) {
+      const itemsText = (o.items || []).map((i) => `- ${i.qty}x ${i.name}${i.variant ? ' [' + i.variant + ']' : ''}`).join('%0A');
+      const maps = o.gps?.mapsUrl ? `%0AMaps: ${encodeURIComponent(o.gps.mapsUrl)}` : '';
+      const text = `Pesanan ${o.id}%0ANama: ${encodeURIComponent(o.customerName || '-')}%0AHP: ${encodeURIComponent(o.customerPhone || '-')}%0AWilayah: ${encodeURIComponent(o.zoneName || '-')}%0AAlamat: ${encodeURIComponent(o.address || '-')}%0AItem:%0A${itemsText}%0ATotal: ${encodeURIComponent(rp(o.total))} (${encodeURIComponent(o.paymentMethod || '-')})${maps}`;
+      const rawPhone = String(o.customerPhone || '').replace(/[^0-9]/g, '');
+      const waPhone = rawPhone.startsWith('0') ? '62' + rawPhone.slice(1) : rawPhone;
+      return `https://wa.me/${waPhone}?text=${text}`;
+    }
+
+    function renderOrders() {
+      const box = document.getElementById('ordersList');
+      let list = allOrders.filter((o) => (o.fulfillment || 'delivery') === 'delivery' || o.status === 'Sedang mencari Kurir' || o.status === 'Dalam pengantaran');
+      if (currentFilter === 'pickup_ready') {
+        list = list.filter((o) => ['Sedang mencari Kurir', 'Pesanan diproses', 'Lagi memasak'].includes(o.status));
+      } else if (currentFilter === 'done') {
+        list = list.filter((o) => o.status === 'Selesai');
+      } else {
+        list = list.filter((o) => o.status !== 'Selesai' && o.status !== 'Ditolak');
+      }
+
+      document.getElementById('orderCount').textContent = `${list.length} pesanan`;
+      if (!list.length) {
+        box.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-sky-100 md:col-span-2">Belum ada tugas pengantaran pada filter ini.</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map((o) => {
+        const mapsUrl = o.gps?.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address || 'Simpang Empat Tanah Bumbu')}`;
+        return `
+        <div class="bg-white rounded-2xl p-3.5 border border-sky-100 shadow-sm space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-sm text-sky-950">${o.id}</div>
+              <div class="text-xs font-bold text-slate-800">${o.customerName || '-'} · ${o.customerPhone || '-'}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800">${o.status || 'Menunggu konfirmasi'}</span>
+          </div>
+
+          <div class="text-xs text-slate-600 bg-sky-50/70 rounded-xl p-2.5 space-y-1">
+            <div><b>Wilayah:</b> ${o.zoneName || '-'}</div>
+            <div><b>Alamat:</b> ${o.address || '-'}</div>
+            <div><b>Menu:</b> ${(o.items || []).map((i) => `${i.qty}× ${i.name}${i.variant ? ' [' + i.variant + ']' : ''}`).join(', ') || '-'}</div>
+            <div><b>Total:</b> <span class="font-extrabold text-slate-900">${rp(o.total)}</span> (${o.paymentMethod || '-'})</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 text-xs font-bold">
+            <a href="${mapsUrl}" target="_blank" rel="noopener" class="text-center py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800">📍 Buka Maps</a>
+            <a href="${formatWaLink(o)}" target="_blank" rel="noopener" class="text-center py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">💬 WA Pembeli</a>
+            <button onclick="updateOrderStatus('${o.id}', 'Dalam pengantaran')" class="py-2 rounded-xl bg-amber-400 text-slate-950">🛵 Mulai Antar</button>
+            <button onclick="updateOrderStatus('${o.id}', 'Selesai')" class="py-2 rounded-xl bg-green-500 text-white">✅ Selesai</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    onSnapshot(doc(db, 'settings', 'shop'), (snap) => {
+      if (!snap.exists()) return;
+      const s = snap.data();
+      document.getElementById('courierShopMeta').textContent = `${s.shopName || 'Seafood Lintang 9'} · ${s.courierAvailable === false ? 'Kurir Penuh' : 'Kurir Siap'}`;
+      if (s.shopLogo) {
+        document.getElementById('courierLogo').innerHTML = `<img src="${s.shopLogo}" class="w-full h-full object-cover" />`;
+      }
+    });
+
+    onSnapshot(collection(db, 'orders'), (snap) => {
+      const nextOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      const currentIds = new Set(nextOrders.map((o) => o.id));
+      if (knownIds !== null) {
+        const hasNewDelivery = nextOrders.some((o) => !knownIds.has(o.id) && (o.status === 'Sedang mencari Kurir' || o.status === 'Dalam pengantaran'));
+        if (hasNewDelivery) playBeep();
+      }
+      knownIds = currentIds;
+      allOrders = nextOrders;
+      renderOrders();
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw-kurir.js', { scope: './' }).catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
