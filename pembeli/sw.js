@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sl9-buyer-v5';
+const CACHE_NAME = 'sl9-buyer-v6';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
